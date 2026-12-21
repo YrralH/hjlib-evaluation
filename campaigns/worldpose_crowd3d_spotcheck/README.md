@@ -75,6 +75,10 @@ Add `--render --render-mode pred2d` to render a00 `joints_54_world` through
 Projection ranges are written to `artifacts/projection_stats_abla_v1.json` and
 `artifacts/projection_stats_v18agg.json`.
 
+Rendering reads the WorldPose root and the undistorted frame directory from
+`--path-worldpose-root` / `--path-worldpose-undistort`; whatever is not given comes
+from the `local_setting` of the dynamic_hvip checkout named by `--path-monolith`.
+
 Use `--render-mode gt` for the heavier GT keypoint/bbox overlay path. Mesh overlay
 via `hjlib-pyrender` is a later step; the a00 dump contains SMPL rotmats/transl, so
 that path is available once we wire the params into `hjlib-smpl`.

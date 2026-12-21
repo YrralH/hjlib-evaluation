@@ -74,15 +74,6 @@ def ensure_import_paths() -> None:
         path = str(REPO_ROOT / rel)
         if path not in sys.path:
             sys.path.insert(0, path)
-    if str(REPO_ROOT / 'hjlib-experiments') not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT / 'hjlib-experiments'))
-    try:
-        import local_setting  # type: ignore[import-not-found]
-    except ModuleNotFoundError:
-        return
-    path_monolith = getattr(local_setting, 'PATH_MONOLITH', None)
-    if path_monolith is not None and str(path_monolith) not in sys.path:
-        sys.path.insert(0, str(path_monolith))
 
 
 def parse_segment_filename(path_pkl: Path) -> Segment_Info:
@@ -170,36 +161,26 @@ def choose_diverse_candidates(
     return chosen
 
 
-def resolve_worldpose_paths() -> Tuple[str, str | None]:
-    # Prefer the existing test local setting when available; it already records
-    # the machine's raw root and pre-extracted undistorted frame cache.
-    root_from_settings: str | None = None
-    for path_settings in (
-        REPO_ROOT / 'hjlib-experiments',
-        REPO_ROOT / 'hjlib-integration-tests',
-        REPO_ROOT / 'hjlib-migration-tests',
-    ):
-        if str(path_settings) not in sys.path:
-            sys.path.insert(0, str(path_settings))
-        try:
-            import local_setting_test  # type: ignore[import-not-found]
-        except ModuleNotFoundError:
-            local_setting_test = None  # type: ignore[assignment]
-        if local_setting_test is not None and hasattr(local_setting_test, 'PATH_WORLDPOSE_DATA_ROOT'):
-            root = getattr(local_setting_test, 'PATH_WORLDPOSE_DATA_ROOT')
-            undistort = getattr(local_setting_test, 'PATH_WORLDPOSE_UNDISTORT_FRAMES', None)
-            root_from_settings = str(root)
-            if undistort is not None:
-                return root_from_settings, str(undistort)
-            break
-        sys.modules.pop('local_setting_test', None)
+def resolve_worldpose_paths(
+        path_worldpose_root: Path | None,
+        path_worldpose_undistort: Path | None,
+        path_monolith: Path | None,
+    ) -> Tuple[str, str | None]:
+    # Explicit options win; the monolith checkout's own local_setting is the
+    # fallback for whatever they leave open.
+    root_from_options = None if path_worldpose_root is None else str(path_worldpose_root)
+    if root_from_options is not None and path_worldpose_undistort is not None:
+        return root_from_options, str(path_worldpose_undistort)
+    root_from_settings = root_from_options
 
+    if path_monolith is not None and str(path_monolith) not in sys.path:
+        sys.path.insert(0, str(path_monolith))
     try:
         from lib_dynamic_hvip import local_setting as legacy_setting  # type: ignore[import-not-found]
     except ModuleNotFoundError as exc:
         raise RuntimeError(
-            'Could not resolve WorldPose root. Add local_setting_test.PATH_WORLDPOSE_DATA_ROOT '
-            'or make dynamic_hvip local_setting importable.') from exc
+            'Could not resolve WorldPose root. Pass --path-worldpose-root and '
+            '--path-worldpose-undistort, or --path-monolith with a dynamic_hvip checkout.') from exc
 
     root = root_from_settings or getattr(legacy_setting, 'PATH_ROOT_WORLDPOSE', None)
     if root is None:
@@ -209,6 +190,8 @@ def resolve_worldpose_paths() -> Tuple[str, str | None]:
             root = str(Path(labels).parent)
     if root is None:
         raise RuntimeError('dynamic_hvip local_setting has no PATH_ROOT_WORLDPOSE root')
+    if path_worldpose_undistort is not None:
+        return str(root), str(path_worldpose_undistort)
     undistort = getattr(legacy_setting, 'PATH_ROOT_WORLDPOSE_FRAME_EXTRACT', None)
     if undistort is not None:
         fixed_k = Path(str(undistort)) / 'from_raw_fixed_K'
@@ -448,6 +431,9 @@ def main(
         min_persons: Annotated[int, typer.Option(help='Minimum covered people required per candidate frame.')] = DEFAULT_MIN_PERSONS,
         render: Annotated[bool, typer.Option(help='Also render original-frame GT overlay PNGs.')] = False,
         render_mode: Annotated[Literal['raw', 'gt', 'pred2d'], typer.Option(help='Overlay rendering mode.')] = 'raw',
+        path_worldpose_root: Annotated[Path | None, typer.Option(help='WorldPose raw data root (render only).')] = None,
+        path_worldpose_undistort: Annotated[Path | None, typer.Option(help='Pre-extracted undistorted frame directory (render only).')] = None,
+        path_monolith: Annotated[Path | None, typer.Option(help='dynamic_hvip checkout whose local_setting fills the WorldPose paths not given.')] = None,
     ) -> None:
     ensure_import_paths()
 
@@ -461,7 +447,8 @@ def main(
     chosen = choose_diverse_candidates(candidates, num_frames)
 
     if render:
-        path_root, path_undistort = resolve_worldpose_paths()
+        path_root, path_undistort = resolve_worldpose_paths(
+            path_worldpose_root, path_worldpose_undistort, path_monolith)
         assert path_undistort is not None, 'render needs an undistorted frame directory'
         ds = None
         if render_mode in ('gt', 'pred2d'):
