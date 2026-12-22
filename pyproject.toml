@@ -33,11 +33,11 @@ description_updated = '2026-10-08'
 
 [tool.hjlibm.deps]
 hjlib-camera = { path = '../hjlib-camera', commit = "ec79a52d6ebdbceb852c419ee022822a925a8cec" }
-hjlib-dataset-assembly = { path = '../hjlib-dataset-assembly', commit = "b3dc5c9f96db7999eedbd144bc5b8b70b0d2d922" }
-hjlib-dataset-std = { path = '../hjlib-dataset-std', commit = "a1561075babbdeeac1a20e277534f9b326504da8" }
-hjlib-detection = { path = '../hjlib-detection', commit = "093e4f98d52f4decc9247196e752de89e1ceea36" }
+hjlib-dataset-assembly = { path = '../hjlib-dataset-assembly', commit = "de2d7927f489bb2e26f4e08a6c5b1f62cf33dc70" }
+hjlib-dataset-std = { path = '../hjlib-dataset-std', commit = "74be51e042f797429998fe27383ce99a9fc1f0ef" }
+hjlib-detection = { path = '../hjlib-detection', commit = "c983f29e943943ff73887c90a5e328c7239f4c83" }
 hjlib-geometry = { path = '../hjlib-geometry', commit = "54796e654c02c18c754846d7026b84efca8cf04c" }
-hjlib-ground-solver = { path = '../hjlib-ground-solver', commit = "1de45349fc18245610cc431d7c68416e9c16ef2b" }
+hjlib-ground-solver = { path = '../hjlib-ground-solver', commit = "ca49118256f3668153bb290ab91019516daeedf0" }
 hjlib-meshes = { path = '../hjlib-meshes', commit = "fc3d60c780dc89be9e18a42056e70c494cc07dbe" }
 hjlib-skeleton = { path = '../hjlib-skeleton', commit = "72bec37abeefda708cf9eedfdd2217075758045b" }
 hjlib-filesystem-atomic = { path = '../hjlib-filesystem-atomic', commit = "a62e1ba2ffda7bba5411818045f1ef0afb643487" }
