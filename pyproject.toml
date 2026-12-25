@@ -33,8 +33,8 @@ description_updated = '2026-10-08'
 
 [tool.hjlibm.deps]
 hjlib-camera = { path = '../hjlib-camera', commit = "ec79a52d6ebdbceb852c419ee022822a925a8cec" }
-hjlib-dataset-assembly = { path = '../hjlib-dataset-assembly', commit = "fb2c8bfe48e2bbc6a044aa6eccc8f04569f7235e" }
-hjlib-dataset-std = { path = '../hjlib-dataset-std', commit = "bf87c514f766e41a9ff8305b299038ba43ce5f5d" }
+hjlib-dataset-assembly = { path = '../hjlib-dataset-assembly', commit = "11d8bcbc3d45882aac043884209ff2dd4d243d6e" }
+hjlib-dataset-std = { path = '../hjlib-dataset-std', commit = "3e89f9c773585a5361f8277ed48de461c3401088" }
 hjlib-detection = { path = '../hjlib-detection', commit = "cada906dce5b5fa20dadfc1088378f29dfde0739" }
 hjlib-geometry = { path = '../hjlib-geometry', commit = "54796e654c02c18c754846d7026b84efca8cf04c" }
 hjlib-ground-solver = { path = '../hjlib-ground-solver', commit = "a6929acd337c430909ad99898e44dc02b3a61902" }
