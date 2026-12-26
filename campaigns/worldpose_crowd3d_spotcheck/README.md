@@ -189,3 +189,7 @@ Outputs:
 - `artifacts/frame01_quant/metrics.json`
 - `artifacts/frame01_quant/metrics.md`
 - `artifacts/frame01_quant/crowd3d_matching/`
+
+## Other documents here
+
+- [artifacts/](artifacts/README.md) — artifacts
